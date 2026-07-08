@@ -16,6 +16,7 @@ Usage:
   -q: l = 480p draft (default), m = 720p, h = 1080p60, k = 4K
 """
 
+import ast
 import os
 import re
 import subprocess
@@ -32,8 +33,8 @@ RENDERABLE = {"built", "rendered", "approved"}
 # into an interactive input() that a background render can't answer, hanging
 # the whole run. Voice is configuration -- scenes must call
 # _style.speech_service(). This preflight turns that latent hang into a clear
-# up-front error on the free draft path.
-OPENAI_SERVICE = re.compile(r"\bOpenAIService\s*\(")
+# up-front error on the free draft path. Parse Python rather than grepping so a
+# docstring that merely mentions OpenAIService does not block a dry run.
 
 # The engine repo (containing pyproject.toml and the manim-bearing venv)
 # is the parent directory of tools/. When a consumer project lives outside
@@ -57,6 +58,24 @@ def script_status(root, slug):
 def default_scene_file(slug: str) -> str:
     module = re.sub(r"^\d+-", "", slug).replace("-", "_")
     return f"scenes/{module}.py"
+
+
+def constructs_openai_service(scene_path: str) -> bool:
+    """True when scene code actually calls OpenAIService(...)."""
+    try:
+        tree = ast.parse(open(scene_path, encoding="utf-8").read())
+    except SyntaxError:
+        # Let the real manim invocation surface the syntax error with context.
+        return False
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        name = func.id if isinstance(func, ast.Name) else (
+            func.attr if isinstance(func, ast.Attribute) else "")
+        if name == "OpenAIService":
+            return True
+    return False
 
 
 def main():
@@ -125,8 +144,7 @@ def main():
             continue
         # Draft preflight: a hard-coded OpenAIService would hang the free
         # gtts render on an interactive key prompt. Fail fast with the fix.
-        if env.get("AGEATION_TTS") == "gtts" and OPENAI_SERVICE.search(
-                open(scene_path, encoding="utf-8").read()):
+        if env.get("AGEATION_TTS") == "gtts" and constructs_openai_service(scene_path):
             print(f"!!! {slug}: {scene_file} constructs OpenAIService directly "
                   f"-- the gtts draft render would hang on a key prompt. "
                   f"Return _style.speech_service() from make_speech_service() "

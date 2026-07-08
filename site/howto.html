@@ -68,7 +68,7 @@ cd ageation</code></pre>
     <p class="desc">Bootstrap the manifest from your chapters, then review it —
       the chapter order, prerequisites, and notation rules are yours to shape:</p>
     <pre class="code"><code>mkdir -p ../your-project/ageation
-uv run python tools/init_project.py ../chapters \
+uv run python tools/init_project.py ../your-project/chapters \
     --project ../your-project/ageation --scaffold-concepts</code></pre>
 
     <h2 class="section-title">4 · Make videos</h2>
@@ -96,7 +96,7 @@ make video       PROJECT=../your-project/ageation   # 1080p60 final</code></pre>
       concept to narrated script, script to Manim scenes — ship as agent skills
       over a deterministic scaffolder. <code>/animate-chapter</code> walks a
       single topic through the whole pipeline and pauses at two review points:
-      the concept and the script. Review them (optional), leave timestamped
+      the concept and the script. Review them, leave timestamped
       notes against the draft video, and the engine fixes at the right layer —
       narration in the script, visuals in the scene — with provenance keeping
       every layer honest.</p>

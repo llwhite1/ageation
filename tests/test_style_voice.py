@@ -11,6 +11,9 @@ import sys
 
 import pytest
 
+pytest.importorskip("manim")
+pytest.importorskip("manim_voiceover")
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "scenes"))
 
