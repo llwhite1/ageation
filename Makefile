@@ -6,7 +6,7 @@
 PROJECT ?= .
 SPEED   ?= 1.0    # playback speed multiplier for assemble (1.0 = native)
 
-.PHONY: help setup install-skills init sync notation status check stamp measure doctor lint-scene lint-style lint-language test render render-draft render-4k assemble assemble-draft assemble-4k video video-draft video-4k clean clean-cache
+.PHONY: help setup install-skills init sync notation status check stamp measure verify-video doctor lint-scene lint-style lint-language test render render-draft render-4k assemble assemble-draft assemble-4k video video-draft video-4k clean clean-cache
 
 help: ## List targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -45,6 +45,9 @@ stamp: ## Re-record provenance hashes after regenerating a layer
 
 measure: ## ffprobe rendered beats, write measured_sec back into script front matter
 	uv run python tools/measure_runtime.py --project $(PROJECT)
+
+verify-video: ## ffprobe assembled chapter video(s), write markdown verification report(s)
+	uv run python tools/verify_video.py --project $(PROJECT)
 
 test: ## Run the tool test suite (no rendering involved)
 	uv run python -m pytest tests/ -q
